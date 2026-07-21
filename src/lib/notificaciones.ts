@@ -1,3 +1,102 @@
+import { formatPrecio } from './utils'
+
+// Envía un email a la clienta usando Resend. No hace nada si no está
+// configurado RESEND_API_KEY (no rompe el flujo si falta la env var).
+export async function enviarEmailCliente({ to, subject, html }: { to: string; subject: string; html: string }) {
+  if (!process.env.RESEND_API_KEY) return false
+  try {
+    const res = await fetch('https://api.resend.com/emails', {
+      method: 'POST',
+      headers: {
+        'Authorization': `Bearer ${process.env.RESEND_API_KEY}`,
+        'Content-Type': 'application/json',
+      },
+      body: JSON.stringify({
+        from: process.env.RESEND_FROM || 'hola@aureliomartinez.com',
+        to,
+        subject,
+        html,
+      }),
+    })
+    return res.ok
+  } catch (e) {
+    console.error('Error email:', e)
+    return false
+  }
+}
+
+export function generarEmailPedido(pedido: {
+  numero: string
+  cliente_nombre: string
+  items: { nombre: string; precio: number; cantidad: number; variante?: string }[]
+  subtotal: number
+  descuento?: number
+  costo_envio?: number
+  total: number
+  direccion_envio?: string | null
+}) {
+  const filasItems = pedido.items.map((i) => `
+        <tr>
+          <td style="padding:8px 0;color:#F5F0E8;font-size:14px;border-bottom:0.5px solid rgba(245,240,232,0.06)">${i.nombre}${i.variante ? ` <span style="color:rgba(245,240,232,0.4)">(${i.variante})</span>` : ''} × ${i.cantidad}</td>
+          <td style="padding:8px 0;color:#F5F0E8;font-size:14px;text-align:right;border-bottom:0.5px solid rgba(245,240,232,0.06)">${formatPrecio(i.precio * i.cantidad)}</td>
+        </tr>`).join('')
+
+  const filasTotales = [
+    ['Subtotal', formatPrecio(pedido.subtotal)],
+    ...(pedido.descuento ? [['Descuento', `-${formatPrecio(pedido.descuento)}`]] : []),
+    ...(pedido.costo_envio ? [['Envío', formatPrecio(pedido.costo_envio)]] : []),
+  ].map(([label, val]) => `
+        <tr>
+          <td style="padding:6px 0;color:rgba(245,240,232,0.5);font-size:13px">${label}</td>
+          <td style="padding:6px 0;color:rgba(245,240,232,0.5);font-size:13px;text-align:right">${val}</td>
+        </tr>`).join('')
+
+  return {
+    subject: `Compra confirmada #${pedido.numero} — Aurelio Martínez Atelier`,
+    html: `
+<!DOCTYPE html>
+<html lang="es">
+<head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0"></head>
+<body style="margin:0;padding:0;background:#090909;font-family:'Georgia',serif">
+  <div style="max-width:560px;margin:0 auto;padding:40px 20px">
+    <div style="text-align:center;margin-bottom:40px;border-bottom:0.5px solid rgba(201,169,110,0.3);padding-bottom:30px">
+      <h1 style="font-family:Georgia,serif;font-size:28px;font-weight:300;color:#F5F0E8;letter-spacing:6px;margin:0;text-transform:uppercase">Aurelio Martínez</h1>
+      <p style="color:rgba(201,169,110,0.7);font-size:11px;letter-spacing:4px;margin:8px 0 0;text-transform:uppercase">Atelier de Alta Costura</p>
+    </div>
+
+    <h2 style="font-family:Georgia,serif;font-size:22px;font-style:italic;font-weight:300;color:#F5F0E8;margin:0 0 8px">¡Gracias por tu compra!</h2>
+    <p style="color:rgba(245,240,232,0.5);font-size:14px;margin:0 0 30px">Hola ${pedido.cliente_nombre}, confirmamos tu pedido #${pedido.numero}.</p>
+
+    <div style="background:#111;border:0.5px solid rgba(201,169,110,0.2);padding:24px;margin-bottom:16px">
+      <table style="width:100%;border-collapse:collapse">${filasItems}</table>
+    </div>
+
+    <div style="background:#111;border:0.5px solid rgba(201,169,110,0.2);padding:24px;margin-bottom:24px">
+      <table style="width:100%;border-collapse:collapse">
+        ${filasTotales}
+        <tr>
+          <td style="padding:10px 0 0;color:#C9A96E;font-size:15px;letter-spacing:1px;text-transform:uppercase;border-top:0.5px solid rgba(245,240,232,0.1)">Total</td>
+          <td style="padding:10px 0 0;color:#C9A96E;font-size:16px;font-weight:bold;text-align:right;border-top:0.5px solid rgba(245,240,232,0.1)">${formatPrecio(pedido.total)}</td>
+        </tr>
+      </table>
+    </div>
+
+    ${pedido.direccion_envio ? `
+    <div style="margin-bottom:24px">
+      <p style="color:rgba(201,169,110,0.7);font-size:12px;letter-spacing:1px;text-transform:uppercase;margin:0 0 6px">Envío a</p>
+      <p style="color:#F5F0E8;font-size:14px;margin:0">${pedido.direccion_envio}</p>
+    </div>` : ''}
+
+    <div style="border-top:0.5px solid rgba(201,169,110,0.15);padding-top:24px;text-align:center">
+      <p style="color:rgba(245,240,232,0.25);font-size:12px;margin:0">Ante cualquier consulta escribinos por WhatsApp al +54 9 11 3620-5098</p>
+      <p style="color:rgba(245,240,232,0.15);font-size:11px;margin:8px 0 0">© 2025 Aurelio Martínez Atelier · Palermo Hollywood, CABA</p>
+    </div>
+  </div>
+</body>
+</html>`,
+  }
+}
+
 export function generarLinkGoogleCalendar(cita: {
   fecha: string
   hora: string

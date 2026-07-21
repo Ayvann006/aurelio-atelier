@@ -1,7 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { createServiceClient } from '@/lib/supabase'
 import { obtenerPago } from '@/lib/mercadopago'
-import { enviarNotificacionSenaPagada, enviarNotificacionPedidoPagado } from '@/lib/notificaciones'
+import { enviarNotificacionSenaPagada, enviarNotificacionPedidoPagado, enviarEmailCliente, generarEmailPedido } from '@/lib/notificaciones'
 
 export async function POST(req: NextRequest) {
   try {
@@ -41,7 +41,9 @@ export async function POST(req: NextRequest) {
         }).eq('id', ref)
 
         if (pago.status === 'approved') {
-          const { data: pedido } = await supabase.from('pedidos').select('numero, cliente_nombre, cliente_telefono, total, items').eq('id', ref).single()
+          const { data: pedido } = await supabase.from('pedidos')
+            .select('numero, cliente_nombre, cliente_email, cliente_telefono, items, subtotal, descuento, costo_envio, total, direccion_envio, ciudad_envio, provincia_envio')
+            .eq('id', ref).single()
           if (pedido?.items) {
             for (const item of pedido.items as any[]) {
               const { data: prod } = await supabase.from('productos').select('stock').eq('id', item.producto_id).single()
@@ -50,7 +52,33 @@ export async function POST(req: NextRequest) {
               }
             }
           }
-          if (pedido) await enviarNotificacionPedidoPagado(pedido)
+          if (pedido) {
+            await enviarNotificacionPedidoPagado(pedido)
+
+            // Email de confirmación de compra a la clienta (se espera/await a
+            // propósito: en Vercel serverless la función puede cortarse si no
+            // se espera una llamada async antes de responder).
+            if (pedido.cliente_email) {
+              try {
+                const direccionCompleta = pedido.direccion_envio
+                  ? `${pedido.direccion_envio}, ${pedido.ciudad_envio || ''} ${pedido.provincia_envio || ''}`.trim()
+                  : null
+                const { html, subject } = generarEmailPedido({
+                  numero: pedido.numero,
+                  cliente_nombre: pedido.cliente_nombre,
+                  items: pedido.items as any[],
+                  subtotal: pedido.subtotal,
+                  descuento: pedido.descuento,
+                  costo_envio: pedido.costo_envio,
+                  total: pedido.total,
+                  direccion_envio: direccionCompleta,
+                })
+                await enviarEmailCliente({ to: pedido.cliente_email, subject, html })
+              } catch (e) {
+                console.error('Error email pedido:', e)
+              }
+            }
+          }
         }
       }
     }

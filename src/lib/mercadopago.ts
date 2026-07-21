@@ -19,6 +19,7 @@ export async function crearPreferenciaPedido(pedido: {
   numero: string
   items: { nombre: string; precio: number; cantidad: number }[]
   total: number
+  costoEnvio?: number
   cliente: { nombre: string; email: string }
 }) {
   const client = getMPClient()
@@ -26,15 +27,29 @@ export async function crearPreferenciaPedido(pedido: {
   const appUrl = getAppUrl()
   const esLocal = isLocalhost(appUrl)
 
+  const itemsMP = pedido.items.map((item) => ({
+    id: item.nombre,
+    title: item.nombre,
+    quantity: item.cantidad,
+    unit_price: item.precio,
+    currency_id: 'ARS' as const,
+  }))
+
+  // El costo de envío lo paga la clienta: se agrega como ítem aparte para que
+  // MercadoPago cobre el total real (antes solo se cobraban los productos).
+  if (pedido.costoEnvio && pedido.costoEnvio > 0) {
+    itemsMP.push({
+      id: 'envio',
+      title: 'Costo de envío',
+      quantity: 1,
+      unit_price: pedido.costoEnvio,
+      currency_id: 'ARS' as const,
+    })
+  }
+
   const result = await preference.create({
     body: {
-      items: pedido.items.map((item) => ({
-        id: item.nombre,
-        title: item.nombre,
-        quantity: item.cantidad,
-        unit_price: item.precio,
-        currency_id: 'ARS',
-      })),
+      items: itemsMP,
       payer: {
         name: pedido.cliente.nombre,
         email: pedido.cliente.email,

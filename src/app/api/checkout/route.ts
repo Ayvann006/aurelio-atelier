@@ -92,15 +92,24 @@ export async function POST(req: NextRequest) {
     if (pedidoError) throw new Error(`Error en base de datos: ${pedidoError.message}`)
 
     // Crear preferencia MercadoPago
+    // Si hay descuento por cupón, se prorratea en el precio de cada producto para
+    // que lo que cobra MercadoPago coincida con el total real (antes se cobraban
+    // los productos a precio de lista y el descuento no impactaba en el cobro).
+    const subtotalItems = data.items.reduce((acc, i) => acc + i.precio * i.cantidad, 0)
+    const factorDescuento = descuento > 0 && subtotalItems > 0
+      ? Math.max(0, (subtotalItems - descuento) / subtotalItems)
+      : 1
+
     const preferencia = await crearPreferenciaPedido({
       id: pedido.id,
       numero: pedido.numero,
       items: data.items.map((i) => ({
         nombre: i.nombre,
-        precio: i.precio,
+        precio: Math.round(i.precio * factorDescuento * 100) / 100,
         cantidad: i.cantidad,
       })),
       total: pedido.total,
+      costoEnvio: data.costo_envio || 0,
       cliente: { nombre: data.cliente_nombre, email: data.cliente_email },
     })
 
