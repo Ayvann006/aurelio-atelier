@@ -1,5 +1,5 @@
 'use client'
-import { useState } from 'react'
+import { useState, useEffect, useRef } from 'react'
 import { X, ChevronLeft, ChevronRight, ZoomIn } from 'lucide-react'
 import Link from 'next/link'
 
@@ -17,8 +17,19 @@ interface Vestido {
 export default function GaleriaColeccion({ vestidos, categoria }: { vestidos: Vestido[], categoria: string }) {
   const [seleccionado, setSeleccionado] = useState<Vestido | null>(null)
   const [fotoIdx, setFotoIdx] = useState(0)
+  const lightboxRef = useRef<HTMLDivElement>(null)
+  const disparadorRef = useRef<HTMLElement | null>(null)
+  const touchX = useRef<number | null>(null)
+
+  // Al abrir el lightbox, mover el foco adentro (así funcionan Escape y las flechas);
+  // al cerrar, devolverlo a la tarjeta que lo abrió.
+  useEffect(() => {
+    if (seleccionado) lightboxRef.current?.focus()
+    else disparadorRef.current?.focus()
+  }, [seleccionado])
 
   function abrirLightbox(v: Vestido, idx = 0) {
+    disparadorRef.current = document.activeElement as HTMLElement
     setSeleccionado(v)
     setFotoIdx(idx)
     document.body.style.overflow = 'hidden'
@@ -73,23 +84,26 @@ export default function GaleriaColeccion({ vestidos, categoria }: { vestidos: Ve
             {vestidos.map((v, i) => {
               const fotos = getFotos(v)
               return (
-                <div
+                <button
+                  type="button"
                   key={v.id}
-                  className="relative overflow-hidden group cursor-pointer"
+                  className="relative overflow-hidden group cursor-pointer text-left block w-full"
                   style={{ aspectRatio: '2/3' }}
                   onClick={() => abrirLightbox(v)}
+                  aria-label={`Ver diseño ${v.nombre}${fotos.length > 1 ? `, ${fotos.length} fotos` : ''}`}
                 >
                   {/* eslint-disable-next-line @next/next/no-img-element */}
                   <img
                     src={v.imagen_principal}
-                    alt={v.nombre}
+                    alt=""
+                    loading={i < 3 ? 'eager' : 'lazy'}
                     className="w-full h-full object-cover object-top transition-transform duration-700 group-hover:scale-105"
-                    style={{ filter: 'brightness(0.6)' }}
+                    style={{ filter: 'brightness(0.8)' }}
                   />
                   <div className="absolute inset-0 bg-gradient-to-t from-negro/90 via-transparent to-transparent" />
 
                   {/* Hover overlay */}
-                  <div className="absolute inset-0 flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity duration-300">
+                  <div aria-hidden="true" className="absolute inset-0 hidden [@media(hover:hover)]:flex items-center justify-center opacity-0 group-hover:opacity-100 group-focus-visible:opacity-100 transition-opacity duration-300">
                     <div className="bg-negro/40 backdrop-blur-sm px-4 py-2 flex items-center gap-2">
                       <ZoomIn size={14} className="text-dorado" strokeWidth={1.5} />
                       <span className="text-marfil text-xs tracking-wider">Ver diseño</span>
@@ -100,17 +114,17 @@ export default function GaleriaColeccion({ vestidos, categoria }: { vestidos: Ve
                   </div>
 
                   {/* Info */}
-                  <div className="absolute bottom-0 left-0 right-0 p-6 translate-y-2 group-hover:translate-y-0 transition-transform duration-300">
+                  <div className="absolute bottom-0 left-0 right-0 p-6 [@media(hover:hover)]:translate-y-2 group-hover:translate-y-0 transition-transform duration-300">
                     <p className="text-dorado text-xs tracking-widest uppercase mb-1">{v.año || '2025'}</p>
                     <p className="font-cormorant text-xl italic text-marfil">{v.nombre}</p>
                     {v.descripcion && (
-                      <p className="text-marfil/50 text-xs mt-1 opacity-0 group-hover:opacity-100 transition-opacity duration-300 line-clamp-2">{v.descripcion}</p>
+                      <p className="text-marfil/70 text-xs mt-1 [@media(hover:hover)]:opacity-0 group-hover:opacity-100 group-focus-visible:opacity-100 transition-opacity duration-300 line-clamp-2">{v.descripcion}</p>
                     )}
                   </div>
 
                   {/* Miniatura de fotos adicionales */}
                   {fotos.length > 1 && (
-                    <div className="absolute bottom-4 right-4 flex gap-1 opacity-0 group-hover:opacity-100 transition-opacity duration-300">
+                    <div aria-hidden="true" className="absolute bottom-4 right-4 flex gap-1 [@media(hover:hover)]:opacity-0 group-hover:opacity-100 transition-opacity duration-300">
                       {fotos.slice(0, 4).map((_, idx) => (
                         <div key={idx} className={`w-1.5 h-1.5 rounded-full ${idx === 0 ? 'bg-dorado' : 'bg-marfil/40'}`} />
                       ))}
@@ -122,7 +136,7 @@ export default function GaleriaColeccion({ vestidos, categoria }: { vestidos: Ve
                       Destacado
                     </div>
                   )}
-                </div>
+                </button>
               )
             })}
           </div>
@@ -141,10 +155,22 @@ export default function GaleriaColeccion({ vestidos, categoria }: { vestidos: Ve
         const fotos = getFotos(seleccionado)
         return (
           <div
-            className="fixed inset-0 z-50 flex flex-col" style={{background: 'rgba(42, 42, 42, 0.3)', backdropFilter: 'blur(20px)'}}
+            ref={lightboxRef}
+            role="dialog"
+            aria-modal="true"
+            aria-label={seleccionado.nombre}
+            className="fixed inset-0 z-[70] flex flex-col outline-none" style={{background: 'rgba(9, 9, 9, 0.92)', backdropFilter: 'blur(20px)'}}
             onKeyDown={handleKey}
-            tabIndex={0}
+            tabIndex={-1}
             onClick={cerrar}
+            onTouchStart={e => { touchX.current = e.touches[0].clientX }}
+            onTouchEnd={e => {
+              if (touchX.current === null) return
+              const dx = e.changedTouches[0].clientX - touchX.current
+              touchX.current = null
+              if (dx > 50) prev()
+              else if (dx < -50) next()
+            }}
           >
             {/* Header */}
             <div className="flex items-center justify-between px-6 py-4 flex-shrink-0" onClick={e => e.stopPropagation()}>
@@ -154,10 +180,10 @@ export default function GaleriaColeccion({ vestidos, categoria }: { vestidos: Ve
               </div>
               <div className="flex items-center gap-4">
                 {fotos.length > 1 && (
-                  <p className="text-marfil/30 text-xs">{fotoIdx + 1} / {fotos.length}</p>
+                  <p className="text-marfil/60 text-xs" aria-live="polite">{fotoIdx + 1} / {fotos.length}</p>
                 )}
-                <button onClick={cerrar} className="text-marfil/40 hover:text-marfil transition-colors">
-                  <X size={22} strokeWidth={1} />
+                <button onClick={cerrar} aria-label="Cerrar" className="p-2 -mr-2 text-marfil/70 hover:text-marfil transition-colors">
+                  <X size={22} strokeWidth={1} aria-hidden="true" />
                 </button>
               </div>
             </div>
@@ -165,8 +191,8 @@ export default function GaleriaColeccion({ vestidos, categoria }: { vestidos: Ve
             {/* Main image */}
             <div className="flex-1 flex items-center justify-center px-4 relative" onClick={e => e.stopPropagation()}>
               {fotos.length > 1 && (
-                <button onClick={prev}
-                  className="absolute left-4 z-10 w-10 h-10 border border-marfil/20 flex items-center justify-center text-marfil/50 hover:text-dorado hover:border-dorado/40 transition-all">
+                <button onClick={prev} aria-label="Foto anterior"
+                  className="absolute left-2 md:left-4 z-10 w-11 h-11 bg-negro/60 border border-marfil/20 flex items-center justify-center text-marfil/70 hover:text-dorado hover:border-dorado/40 transition-all">
                   <ChevronLeft size={18} strokeWidth={1.5} />
                 </button>
               )}
@@ -180,8 +206,8 @@ export default function GaleriaColeccion({ vestidos, categoria }: { vestidos: Ve
               />
 
               {fotos.length > 1 && (
-                <button onClick={next}
-                  className="absolute right-4 z-10 w-10 h-10 border border-marfil/20 flex items-center justify-center text-marfil/50 hover:text-dorado hover:border-dorado/40 transition-all">
+                <button onClick={next} aria-label="Foto siguiente"
+                  className="absolute right-2 md:right-4 z-10 w-11 h-11 bg-negro/60 border border-marfil/20 flex items-center justify-center text-marfil/70 hover:text-dorado hover:border-dorado/40 transition-all">
                   <ChevronRight size={18} strokeWidth={1.5} />
                 </button>
               )}
@@ -195,6 +221,8 @@ export default function GaleriaColeccion({ vestidos, categoria }: { vestidos: Ve
                     <button
                       key={idx}
                       onClick={() => setFotoIdx(idx)}
+                      aria-label={`Ver foto ${idx + 1}`}
+                      aria-current={idx === fotoIdx}
                       className={`flex-shrink-0 w-14 h-18 border-2 transition-all overflow-hidden ${idx === fotoIdx ? 'border-dorado opacity-100' : 'border-transparent opacity-40 hover:opacity-70'}`}
                       style={{ height: '72px' }}
                     >
@@ -209,7 +237,7 @@ export default function GaleriaColeccion({ vestidos, categoria }: { vestidos: Ve
             {/* Description */}
             {seleccionado.descripcion && (
               <div className="flex-shrink-0 text-center pb-4" onClick={e => e.stopPropagation()}>
-                <p className="text-marfil/40 text-sm italic">{seleccionado.descripcion}</p>
+                <p className="text-marfil/70 text-sm italic px-6">{seleccionado.descripcion}</p>
               </div>
             )}
           </div>

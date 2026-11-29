@@ -10,10 +10,26 @@ interface Props {
 const DIAS = ['Dom', 'Lun', 'Mar', 'Mié', 'Jue', 'Vie', 'Sáb']
 const MESES = ['Enero', 'Febrero', 'Marzo', 'Abril', 'Mayo', 'Junio', 'Julio', 'Agosto', 'Septiembre', 'Octubre', 'Noviembre', 'Diciembre']
 
+// Si al mes actual le quedan menos de 3 días hábiles (lunes a sábado),
+// el calendario abre directamente en el mes siguiente.
+function mesInicial(hoy: Date) {
+  const ultimo = new Date(hoy.getFullYear(), hoy.getMonth() + 1, 0).getDate()
+  let habiles = 0
+  for (let d = hoy.getDate(); d <= ultimo; d++) {
+    if (new Date(hoy.getFullYear(), hoy.getMonth(), d).getDay() !== 0) habiles++
+  }
+  if (habiles >= 3) return { mes: hoy.getMonth(), anio: hoy.getFullYear() }
+  const sig = new Date(hoy.getFullYear(), hoy.getMonth() + 1, 1)
+  return { mes: sig.getMonth(), anio: sig.getFullYear() }
+}
+
 export default function CalendarioCitas({ onSeleccionar }: Props) {
   const hoy = new Date()
-  const [mes, setMes] = useState(hoy.getMonth())
-  const [anio, setAnio] = useState(hoy.getFullYear())
+  const [inicial] = useState(() => mesInicial(new Date()))
+  const [mes, setMes] = useState(inicial.mes)
+  const [anio, setAnio] = useState(inicial.anio)
+  const esMesActual = mes === hoy.getMonth() && anio === hoy.getFullYear()
+  const esHoy = (dia: number) => esMesActual && dia === hoy.getDate()
   const [fechaSel, setFechaSel] = useState<string | null>(null)
   const [horaSel, setHoraSel] = useState<string | null>(null)
   const [horarios, setHorarios] = useState<string[]>([])
@@ -56,6 +72,7 @@ export default function CalendarioCitas({ onSeleccionar }: Props) {
   }, [fechaSel])
 
   function prevMes() {
+    if (esMesActual) return
     if (mes === 0) { setMes(11); setAnio(a => a - 1) } else setMes(m => m - 1)
     setFechaSel(null); setHoraSel(null)
   }
@@ -69,19 +86,19 @@ export default function CalendarioCitas({ onSeleccionar }: Props) {
       {/* Calendario */}
       <div className="card-dark">
         <div className="flex items-center justify-between mb-6">
-          <button onClick={prevMes} className="text-marfil/40 hover:text-dorado transition-colors p-1">
-            <ChevronLeft size={18} strokeWidth={1.5} />
+          <button onClick={prevMes} disabled={esMesActual} aria-label="Mes anterior" className="text-marfil/70 hover:text-dorado transition-colors p-2.5 -ml-2.5 disabled:opacity-25 disabled:cursor-not-allowed disabled:hover:text-marfil/70">
+            <ChevronLeft size={18} strokeWidth={1.5} aria-hidden="true" />
           </button>
-          <h2 className="font-cormorant text-xl tracking-wider">
+          <h2 className="font-cormorant text-xl tracking-wider" aria-live="polite">
             {MESES[mes]} {anio}
           </h2>
-          <button onClick={nextMes} className="text-marfil/40 hover:text-dorado transition-colors p-1">
-            <ChevronRight size={18} strokeWidth={1.5} />
+          <button onClick={nextMes} aria-label="Mes siguiente" className="text-marfil/70 hover:text-dorado transition-colors p-2.5 -mr-2.5">
+            <ChevronRight size={18} strokeWidth={1.5} aria-hidden="true" />
           </button>
         </div>
         <div className="grid grid-cols-7 gap-1 mb-2">
           {DIAS.map((d) => (
-            <div key={d} className="text-center text-xs text-marfil/30 tracking-wider py-1">{d}</div>
+            <div key={d} aria-hidden="true" className="text-center text-xs text-marfil/50 tracking-wider py-1">{d}</div>
           ))}
         </div>
         <div className="grid grid-cols-7 gap-1">
@@ -96,7 +113,9 @@ export default function CalendarioCitas({ onSeleccionar }: Props) {
                 key={dia}
                 disabled={!disp}
                 onClick={() => { setFechaSel(ds); setHoraSel(null) }}
-                className={`aspect-square flex items-center justify-center text-sm transition-all ${sel ? 'bg-dorado text-negro font-medium' : disp ? 'text-marfil hover:bg-dorado/15 hover:text-dorado' : 'text-marfil/15 cursor-not-allowed'}`}
+                aria-label={`${formatFecha(ds)}${esHoy(dia) ? ', hoy' : ''}${disp ? '' : ', no disponible'}`}
+                aria-pressed={sel}
+                className={`relative aspect-square flex items-center justify-center text-sm transition-all ${sel ? 'bg-dorado text-negro font-medium' : disp ? 'text-marfil border border-marfil/10 hover:bg-dorado/15 hover:text-dorado hover:border-dorado/40' : 'text-marfil/25 cursor-not-allowed'} ${esHoy(dia) && !sel ? 'after:absolute after:bottom-1 after:w-1 after:h-1 after:bg-dorado after:rounded-full' : ''}`}
               >
                 {dia}
               </button>
@@ -109,13 +128,13 @@ export default function CalendarioCitas({ onSeleccionar }: Props) {
       {fechaSel && (
         <div className="card-dark">
           <div className="flex items-center gap-2 mb-2">
-            <Clock size={14} className="text-dorado" strokeWidth={1.5} />
-            <span className="text-xs tracking-widest uppercase text-marfil/50">Horarios disponibles</span>
+            <Clock size={14} className="text-dorado flex-shrink-0" strokeWidth={1.5} aria-hidden="true" />
+            <h3 className="text-xs tracking-widest uppercase text-marfil/60">Horarios · <span className="normal-case tracking-normal text-marfil capitalize">{formatFecha(fechaSel)}</span></h3>
           </div>
-          <p className="text-marfil/30 text-xs mb-5">Las citas se agendan con un mínimo de 4 horas de antelación.</p>
+          <p className="text-marfil/50 text-xs mb-5">Las citas se agendan con un mínimo de 4 horas de antelación.</p>
           {loading ? (
             <div className="flex justify-center py-6">
-              <Loader2 size={20} className="text-dorado animate-spin" />
+              <Loader2 size={20} className="text-dorado animate-spin" aria-label="Cargando horarios" />
             </div>
           ) : horarios.length === 0 ? (
             <div className="text-center py-6">
@@ -133,12 +152,13 @@ export default function CalendarioCitas({ onSeleccionar }: Props) {
               </a>
             </div>
           ) : (
-            <div className="grid grid-cols-4 gap-2">
+            <div className="grid grid-cols-3 sm:grid-cols-4 gap-2">
               {horarios.map((h) => (
                 <button
                   key={h}
                   onClick={() => setHoraSel(h)}
-                  className={`py-2.5 text-sm border transition-all ${horaSel === h ? 'border-dorado bg-dorado/10 text-dorado' : 'border-marfil/10 text-marfil/60 hover:border-dorado/40 hover:text-dorado'}`}
+                  aria-pressed={horaSel === h}
+                  className={`min-h-[44px] py-2.5 text-sm border transition-all ${horaSel === h ? 'border-dorado bg-dorado/10 text-dorado' : 'border-marfil/15 text-marfil/80 hover:border-dorado/40 hover:text-dorado'}`}
                 >
                   {formatHora(h)}
                 </button>
@@ -152,9 +172,9 @@ export default function CalendarioCitas({ onSeleccionar }: Props) {
       {fechaSel && horaSel && (
         <button
           onClick={() => onSeleccionar(fechaSel, horaSel)}
-          className="btn-gold w-full justify-center py-4"
+          className="btn-gold-fill w-full justify-center py-4 text-center"
         >
-          Continuar con {fechaSel} a las {formatHora(horaSel)}
+          Continuar · {formatFecha(fechaSel)}, {formatHora(horaSel)}
         </button>
       )}
     </div>

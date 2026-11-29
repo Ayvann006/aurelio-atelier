@@ -35,7 +35,7 @@ export default function Footer() {
                 </div>
                 <div className="flex items-center gap-3">
                   <Phone size={13} className="text-dorado flex-shrink-0" strokeWidth={1.5} />
-                  <a href="https://wa.me/5491136205098" className="text-marfil/50 text-sm hover:text-dorado transition-colors">+54 9 11 3620-5098</a>
+                  <a href="https://wa.me/5491136205098" target="_blank" rel="noopener noreferrer" className="text-marfil/50 text-sm hover:text-dorado transition-colors">+54 9 11 3620-5098</a>
                 </div>
                 <div className="flex items-center gap-3">
                   <Clock size={13} className="text-dorado flex-shrink-0" strokeWidth={1.5} />
@@ -72,7 +72,7 @@ export default function Footer() {
                   <li key={l}><Link href={h} className="text-marfil/50 text-sm hover:text-dorado transition-colors">{l}</Link></li>
                 ))}
                 <li className="pt-2">
-                  <a href="https://wa.me/5491136205098" className="btn-gold text-xs py-2 px-4 inline-flex">
+                  <a href="https://wa.me/5491136205098" target="_blank" rel="noopener noreferrer" className="btn-gold text-xs py-2 px-4 inline-flex">
                     WhatsApp
                   </a>
                 </li>
@@ -80,7 +80,7 @@ export default function Footer() {
             </div>
           </div>
           <div className="border-t border-marfil/8 pt-6 flex flex-col md:flex-row justify-between items-center gap-4">
-            <p className="text-marfil/30 text-xs tracking-wider">© 2025 Aurelio Martínez Atelier — Todos los derechos reservados</p>
+            <p className="text-marfil/30 text-xs tracking-wider">© {new Date().getFullYear()} Aurelio Martínez Atelier — Todos los derechos reservados</p>
             <div className="flex gap-6">
               <a href="https://instagram.com/vivan_designer" target="_blank" rel="noopener noreferrer" className="text-marfil/30 text-xs tracking-widest uppercase hover:text-dorado transition-colors">Diseñado por IV STUDIO</a>
             </div>

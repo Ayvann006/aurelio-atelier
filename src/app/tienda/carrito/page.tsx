@@ -155,13 +155,13 @@ export default function CarritoPage() {
                     <p className="text-dorado text-sm mt-1">{formatPrecio(item.producto.precio)}</p>
                   </div>
                   <div className="flex items-center gap-2 flex-shrink-0">
-                    <button onClick={() => actualizar(item.producto.id, item.cantidad - 1, item.variante)} className="w-7 h-7 border border-marfil/10 flex items-center justify-center text-marfil/40 hover:border-dorado/40 hover:text-dorado transition-all"><Minus size={12} /></button>
-                    <span className="w-6 text-center text-sm">{item.cantidad}</span>
-                    <button onClick={() => actualizar(item.producto.id, item.cantidad + 1, item.variante)} className="w-7 h-7 border border-marfil/10 flex items-center justify-center text-marfil/40 hover:border-dorado/40 hover:text-dorado transition-all"><Plus size={12} /></button>
+                    <button onClick={() => actualizar(item.producto.id, item.cantidad - 1, item.variante)} aria-label={`Quitar una unidad de ${item.producto.nombre}`} className="w-10 h-10 border border-marfil/15 flex items-center justify-center text-marfil/60 hover:border-dorado/40 hover:text-dorado transition-all"><Minus size={12} /></button>
+                    <span className="w-6 text-center text-sm" aria-live="polite" aria-label={`Cantidad: ${item.cantidad}`}>{item.cantidad}</span>
+                    <button onClick={() => actualizar(item.producto.id, item.cantidad + 1, item.variante)} aria-label={`Agregar una unidad de ${item.producto.nombre}`} className="w-10 h-10 border border-marfil/15 flex items-center justify-center text-marfil/60 hover:border-dorado/40 hover:text-dorado transition-all"><Plus size={12} /></button>
                   </div>
                   <div className="text-right flex-shrink-0">
                     <p className="text-sm mb-2">{formatPrecio(item.producto.precio * item.cantidad)}</p>
-                    <button onClick={() => quitar(item.producto.id, item.variante)} className="text-marfil/20 hover:text-red-400/70 transition-colors"><Trash2 size={14} strokeWidth={1.5} /></button>
+                    <button onClick={() => quitar(item.producto.id, item.variante)} aria-label={`Eliminar ${item.producto.nombre} del carrito`} className="p-2 -mr-2 text-marfil/50 hover:text-red-400 transition-colors"><Trash2 size={16} strokeWidth={1.5} aria-hidden="true" /></button>
                   </div>
                 </div>
               ))}
@@ -173,7 +173,7 @@ export default function CarritoPage() {
                   <p className="text-xs text-marfil/40 tracking-widest uppercase">Calcular costo de envío</p>
                 </div>
                 <div className="flex gap-3">
-                  <select value={provinciaCalc} onChange={e => setProvinciaCalc(e.target.value)} className="select-dark flex-1">
+                  <select aria-label="Provincia para calcular el envío" value={provinciaCalc} onChange={e => setProvinciaCalc(e.target.value)} className="select-dark flex-1">
                     <option value="">Seleccioná tu provincia</option>
                     {TARIFAS_ENVIO.map(t => <option key={t.provincia} value={t.provincia}>{t.provincia}</option>)}
                   </select>
@@ -205,8 +205,8 @@ export default function CarritoPage() {
               <div className="card-dark sticky top-28">
                 <p className="text-xs text-marfil/40 tracking-widest uppercase mb-5">Resumen</p>
                 <div className="flex gap-2 mb-5">
-                  <input value={cupon} onChange={e => setCupon(e.target.value)} placeholder="Cupón de descuento" className="input-dark flex-1 text-xs py-2" />
-                  <button onClick={aplicarCupon} disabled={cargandoCupon} className="border border-dorado/50 text-dorado px-3 text-xs hover:bg-dorado/10 transition-all flex items-center">
+                  <input aria-label="Cupón de descuento" value={cupon} onChange={e => setCupon(e.target.value)} placeholder="Cupón de descuento" className="input-dark flex-1 text-xs py-2" />
+                  <button onClick={aplicarCupon} disabled={cargandoCupon} aria-label="Aplicar cupón" className="border border-dorado/50 text-dorado px-3 min-w-[44px] justify-center text-xs hover:bg-dorado/10 transition-all flex items-center">
                     {cargandoCupon ? <Loader2 size={12} className="animate-spin" /> : <Tag size={12} />}
                   </button>
                 </div>
@@ -247,19 +247,19 @@ export default function CarritoPage() {
                   <p className="text-xs text-dorado tracking-widest uppercase mb-3">Datos personales</p>
                   <div className="grid grid-cols-1 gap-3">
                     <div>
-                      <label className="text-xs text-marfil/40 uppercase tracking-wider block mb-1.5">Nombre completo *</label>
-                      <input {...register('cliente_nombre')} className="input-dark" placeholder="Tu nombre y apellido" />
+                      <label htmlFor="co-cliente_nombre" className="text-xs text-marfil/40 uppercase tracking-wider block mb-1.5">Nombre completo *</label>
+                      <input id="co-cliente_nombre" {...register('cliente_nombre')} className="input-dark" placeholder="Tu nombre y apellido" />
                       {errors.cliente_nombre && <p className="text-red-400/80 text-xs mt-1">{errors.cliente_nombre.message}</p>}
                     </div>
                     <div className="grid grid-cols-2 gap-3">
                       <div>
-                        <label className="text-xs text-marfil/40 uppercase tracking-wider block mb-1.5">Email *</label>
-                        <input {...register('cliente_email')} type="email" className="input-dark" placeholder="tu@email.com" />
+                        <label htmlFor="co-cliente_email" className="text-xs text-marfil/40 uppercase tracking-wider block mb-1.5">Email *</label>
+                        <input id="co-cliente_email" {...register('cliente_email')} type="email" className="input-dark" placeholder="tu@email.com" />
                         {errors.cliente_email && <p className="text-red-400/80 text-xs mt-1">{errors.cliente_email.message}</p>}
                       </div>
                       <div>
-                        <label className="text-xs text-marfil/40 uppercase tracking-wider block mb-1.5">Teléfono *</label>
-                        <input {...register('cliente_telefono')} className="input-dark" placeholder="+54 9 11..." />
+                        <label htmlFor="co-cliente_telefono" className="text-xs text-marfil/40 uppercase tracking-wider block mb-1.5">Teléfono *</label>
+                        <input id="co-cliente_telefono" {...register('cliente_telefono')} className="input-dark" placeholder="+54 9 11..." />
                         {errors.cliente_telefono && <p className="text-red-400/80 text-xs mt-1">{errors.cliente_telefono.message}</p>}
                       </div>
                     </div>
@@ -275,9 +275,9 @@ export default function CarritoPage() {
                       { value: 'departamento', label: 'Departamento', icon: Building },
                       { value: 'oficina', label: 'Oficina', icon: Building },
                     ].map(({ value, label, icon: Icon }) => (
-                      <label key={value} className={`flex flex-col items-center gap-2 p-3 border cursor-pointer transition-all ${tipoDomicilio === value ? 'border-dorado bg-dorado/10' : 'border-marfil/10 hover:border-dorado/30'}`}>
-                        <input type="radio" value={value} {...register('tipo_domicilio')} className="hidden" />
-                        <Icon size={16} className={tipoDomicilio === value ? 'text-dorado' : 'text-marfil/30'} strokeWidth={1.5} />
+                      <label key={value} className={`flex flex-col items-center gap-2 p-3 border cursor-pointer transition-all has-[:focus-visible]:ring-1 has-[:focus-visible]:ring-dorado ${tipoDomicilio === value ? 'border-dorado bg-dorado/10' : 'border-marfil/10 hover:border-dorado/30'}`}>
+                        <input type="radio" value={value} {...register('tipo_domicilio')} className="sr-only" />
+                        <Icon size={16} className={tipoDomicilio === value ? 'text-dorado' : 'text-marfil/30'} strokeWidth={1.5} aria-hidden="true" />
                         <span className={`text-xs ${tipoDomicilio === value ? 'text-dorado' : 'text-marfil/40'}`}>{label}</span>
                       </label>
                     ))}
@@ -289,47 +289,47 @@ export default function CarritoPage() {
                   <p className="text-xs text-dorado tracking-widest uppercase mb-3">Dirección de entrega</p>
                   <div className="grid grid-cols-3 gap-3 mb-3">
                     <div className="col-span-2">
-                      <label className="text-xs text-marfil/40 uppercase tracking-wider block mb-1.5">Calle *</label>
-                      <input {...register('calle')} className="input-dark" placeholder="Nombre de la calle" />
+                      <label htmlFor="co-calle" className="text-xs text-marfil/40 uppercase tracking-wider block mb-1.5">Calle *</label>
+                      <input id="co-calle" {...register('calle')} className="input-dark" placeholder="Nombre de la calle" />
                       {errors.calle && <p className="text-red-400/80 text-xs mt-1">{errors.calle.message}</p>}
                     </div>
                     <div>
-                      <label className="text-xs text-marfil/40 uppercase tracking-wider block mb-1.5">Número *</label>
-                      <input {...register('numero')} className="input-dark" placeholder="1234" />
+                      <label htmlFor="co-numero" className="text-xs text-marfil/40 uppercase tracking-wider block mb-1.5">Número *</label>
+                      <input id="co-numero" {...register('numero')} className="input-dark" placeholder="1234" />
                       {errors.numero && <p className="text-red-400/80 text-xs mt-1">{errors.numero.message}</p>}
                     </div>
                   </div>
                   {tipoDomicilio === 'departamento' && (
                     <div className="grid grid-cols-2 gap-3 mb-3">
                       <div>
-                        <label className="text-xs text-marfil/40 uppercase tracking-wider block mb-1.5">Piso</label>
-                        <input {...register('piso')} className="input-dark" placeholder="Ej: 3" />
+                        <label htmlFor="co-piso" className="text-xs text-marfil/40 uppercase tracking-wider block mb-1.5">Piso</label>
+                        <input id="co-piso" {...register('piso')} className="input-dark" placeholder="Ej: 3" />
                       </div>
                       <div>
-                        <label className="text-xs text-marfil/40 uppercase tracking-wider block mb-1.5">Departamento</label>
-                        <input {...register('departamento')} className="input-dark" placeholder="Ej: B" />
+                        <label htmlFor="co-departamento" className="text-xs text-marfil/40 uppercase tracking-wider block mb-1.5">Departamento</label>
+                        <input id="co-departamento" {...register('departamento')} className="input-dark" placeholder="Ej: B" />
                       </div>
                     </div>
                   )}
                   <div className="mb-3">
-                    <label className="text-xs text-marfil/40 uppercase tracking-wider block mb-1.5">Entre calles (opcional)</label>
-                    <input {...register('entre_calles')} className="input-dark" placeholder="Ej: Av. Santa Fe y Thames" />
+                    <label htmlFor="co-entre_calles" className="text-xs text-marfil/40 uppercase tracking-wider block mb-1.5">Entre calles (opcional)</label>
+                    <input id="co-entre_calles" {...register('entre_calles')} className="input-dark" placeholder="Ej: Av. Santa Fe y Thames" />
                   </div>
                   <div className="grid grid-cols-3 gap-3 mb-3">
                     <div className="col-span-2">
-                      <label className="text-xs text-marfil/40 uppercase tracking-wider block mb-1.5">Ciudad *</label>
-                      <input {...register('ciudad')} className="input-dark" placeholder="Tu ciudad" />
+                      <label htmlFor="co-ciudad" className="text-xs text-marfil/40 uppercase tracking-wider block mb-1.5">Ciudad *</label>
+                      <input id="co-ciudad" {...register('ciudad')} className="input-dark" placeholder="Tu ciudad" />
                       {errors.ciudad && <p className="text-red-400/80 text-xs mt-1">{errors.ciudad.message}</p>}
                     </div>
                     <div>
-                      <label className="text-xs text-marfil/40 uppercase tracking-wider block mb-1.5">Código Postal *</label>
-                      <input {...register('codigo_postal')} className="input-dark" placeholder="1234" />
+                      <label htmlFor="co-codigo_postal" className="text-xs text-marfil/40 uppercase tracking-wider block mb-1.5">Código Postal *</label>
+                      <input id="co-codigo_postal" {...register('codigo_postal')} className="input-dark" placeholder="1234" />
                       {errors.codigo_postal && <p className="text-red-400/80 text-xs mt-1">{errors.codigo_postal.message}</p>}
                     </div>
                   </div>
                   <div>
-                    <label className="text-xs text-marfil/40 uppercase tracking-wider block mb-1.5">Provincia *</label>
-                    <select {...register('provincia')} className="select-dark w-full">
+                    <label htmlFor="co-provincia" className="text-xs text-marfil/40 uppercase tracking-wider block mb-1.5">Provincia *</label>
+                    <select id="co-provincia" {...register('provincia')} className="select-dark w-full">
                       <option value="">Seleccioná tu provincia</option>
                       {TARIFAS_ENVIO.map(t => <option key={t.provincia} value={t.provincia}>{t.provincia}</option>)}
                     </select>
@@ -339,8 +339,8 @@ export default function CarritoPage() {
 
                 {/* Notas */}
                 <div>
-                  <label className="text-xs text-marfil/40 uppercase tracking-wider block mb-1.5">Notas para el envío</label>
-                  <textarea {...register('notas_envio')} rows={2} className="input-dark resize-none" placeholder="Horario de entrega, referencia del domicilio, etc." />
+                  <label htmlFor="co-notas_envio" className="text-xs text-marfil/40 uppercase tracking-wider block mb-1.5">Notas para el envío</label>
+                  <textarea id="co-notas_envio" {...register('notas_envio')} rows={2} className="input-dark resize-none" placeholder="Horario de entrega, referencia del domicilio, etc." />
                 </div>
 
                 {/* Resumen final */}

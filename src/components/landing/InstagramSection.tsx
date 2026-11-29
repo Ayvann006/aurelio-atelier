@@ -36,14 +36,16 @@ export default async function InstagramSection() {
               href={IG_URL}
               target="_blank"
               rel="noopener noreferrer"
+              aria-label="Ver en Instagram"
               className="relative overflow-hidden group"
               style={{ aspectRatio: '3/4' }}
             >
               <img
                 src={post.img}
-                alt="Instagram Aurelio Martínez"
+                alt=""
+                loading="lazy"
                 className="w-full h-full object-cover object-top transition-transform duration-500 group-hover:scale-110"
-                style={{ filter: 'brightness(0.6)' }}
+                style={{ filter: 'brightness(0.8)' }}
               />
               <div className="absolute inset-0 bg-negro/0 group-hover:bg-negro/40 transition-all duration-300 flex items-center justify-center">
                 <Instagram size={20} className="text-marfil opacity-0 group-hover:opacity-100 transition-opacity duration-300" strokeWidth={1} />

@@ -1,6 +1,6 @@
 'use client'
 import Link from 'next/link'
-import { CheckCircle, Calendar, Clock, MessageCircle, Phone, Mail } from 'lucide-react'
+import { CheckCircle, Calendar, Clock, MessageCircle, MapPin } from 'lucide-react'
 import { formatFecha, formatHora } from '@/lib/utils'
 import type { Cita } from '@/types'
 
@@ -42,7 +42,7 @@ export default function ConfirmacionCita({ cita, waClientaLink, emailEnviado, li
           <span className="text-sm">{formatHora(cita.hora)}</span>
         </div>
         <div className="flex items-center gap-3">
-          <Phone size={14} className="text-dorado" strokeWidth={1.5} />
+          <MapPin size={14} className="text-dorado" strokeWidth={1.5} aria-hidden="true" />
           <span className="text-sm">El Salvador 5930, Palermo Hollywood, CABA</span>
         </div>
         {cita.sena_pagada && (
@@ -54,7 +54,7 @@ export default function ConfirmacionCita({ cita, waClientaLink, emailEnviado, li
 
       {/* Calendario links */}
       <div className="space-y-3">
-        <p className="text-xs text-marfil/30 uppercase tracking-wider">Agendá en tu calendario</p>
+        <p className="text-xs text-marfil/50 uppercase tracking-wider">Agendá en tu calendario</p>
         <div className="grid grid-cols-2 gap-3">
           <a href={gcal} target="_blank" rel="noopener noreferrer"
             className="btn-gold justify-center py-3 flex items-center gap-2 text-xs">
@@ -78,7 +78,7 @@ export default function ConfirmacionCita({ cita, waClientaLink, emailEnviado, li
         </a>
       )}
 
-      <Link href="/" className="block text-marfil/40 text-sm hover:text-dorado transition-colors">
+      <Link href="/" className="block text-marfil/60 text-sm hover:text-dorado transition-colors">
         ← Volver al inicio
       </Link>
     </div>

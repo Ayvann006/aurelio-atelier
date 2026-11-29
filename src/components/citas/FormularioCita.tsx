@@ -66,24 +66,24 @@ export default function FormularioCita({ fecha, hora, onVolver, onConfirmar }: P
           <p className="font-cormorant text-xl capitalize">{formatFecha(fecha)}</p>
           <p className="text-marfil/50 text-sm">{formatHora(hora)}</p>
         </div>
-        <button type="button" onClick={onVolver} className="flex items-center gap-1 text-marfil/40 text-xs hover:text-dorado transition-colors">
-          <ChevronLeft size={14} /> Cambiar
+        <button type="button" onClick={onVolver} className="flex items-center gap-1 p-2 -mr-2 text-marfil/60 text-xs hover:text-dorado transition-colors">
+          <ChevronLeft size={14} aria-hidden="true" /> Cambiar
         </button>
       </div>
 
       {/* Tipo de cita y evento */}
-      <div className="grid grid-cols-2 gap-4">
+      <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
         <div>
-          <label className="text-xs text-marfil/40 tracking-wider uppercase block mb-2">Tipo de evento</label>
+          <label htmlFor="cita-tipo_evento" className="text-xs text-marfil/40 tracking-wider uppercase block mb-2">Tipo de evento</label>
           <div className="relative">
-            <select {...register('tipo_evento')} className="select-dark w-full">
+            <select id="cita-tipo_evento" {...register('tipo_evento')} className="select-dark w-full">
               {TIPOS_EVENTO.map((t) => <option key={t.value} value={t.value}>{t.label}</option>)}
             </select>
           </div>
         </div>
         <div>
-          <label className="text-xs text-marfil/40 tracking-wider uppercase block mb-2">Tipo de cita</label>
-          <select {...register('tipo_cita')} className="select-dark w-full">
+          <label htmlFor="cita-tipo_cita" className="text-xs text-marfil/40 tracking-wider uppercase block mb-2">Tipo de cita</label>
+          <select id="cita-tipo_cita" {...register('tipo_cita')} className="select-dark w-full">
             {TIPOS_CITA.map((t) => <option key={t.value} value={t.value}>{t.label}</option>)}
           </select>
         </div>
@@ -92,25 +92,25 @@ export default function FormularioCita({ fecha, hora, onVolver, onConfirmar }: P
       {/* Datos personales */}
       <div className="space-y-4">
         <div>
-          <label className="text-xs text-marfil/40 tracking-wider uppercase block mb-2">Nombre completo *</label>
-          <input {...register('cliente_nombre')} placeholder="Tu nombre" className="input-dark" />
-          {errors.cliente_nombre && <p className="text-red-400/80 text-xs mt-1">{errors.cliente_nombre.message}</p>}
+          <label htmlFor="cita-nombre" className="text-xs text-marfil/40 tracking-wider uppercase block mb-2">Nombre completo *</label>
+          <input id="cita-nombre" autoComplete="name" aria-invalid={!!errors.cliente_nombre} aria-describedby={errors.cliente_nombre ? 'err-nombre' : undefined} {...register('cliente_nombre')} placeholder="Tu nombre" className="input-dark" />
+          {errors.cliente_nombre && <p id="err-nombre" role="alert" className="text-red-400 text-xs mt-1">{errors.cliente_nombre.message}</p>}
         </div>
-        <div className="grid grid-cols-2 gap-4">
+        <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
           <div>
-            <label className="text-xs text-marfil/40 tracking-wider uppercase block mb-2">Email *</label>
-            <input {...register('cliente_email')} type="email" placeholder="tu@email.com" className="input-dark" />
-            {errors.cliente_email && <p className="text-red-400/80 text-xs mt-1">{errors.cliente_email.message}</p>}
+            <label htmlFor="cita-email" className="text-xs text-marfil/40 tracking-wider uppercase block mb-2">Email *</label>
+            <input id="cita-email" autoComplete="email" aria-invalid={!!errors.cliente_email} aria-describedby={errors.cliente_email ? 'err-email' : undefined} {...register('cliente_email')} type="email" placeholder="tu@email.com" className="input-dark" />
+            {errors.cliente_email && <p id="err-email" role="alert" className="text-red-400 text-xs mt-1">{errors.cliente_email.message}</p>}
           </div>
           <div>
-            <label className="text-xs text-marfil/40 tracking-wider uppercase block mb-2">Teléfono / WhatsApp *</label>
-            <input {...register('cliente_telefono')} type="tel" required placeholder="+54 9 11 ..." className="input-dark" />
-            {errors.cliente_telefono && <p className="text-red-400/80 text-xs mt-1">{errors.cliente_telefono.message}</p>}
+            <label htmlFor="cita-telefono" className="text-xs text-marfil/40 tracking-wider uppercase block mb-2">Teléfono / WhatsApp *</label>
+            <input id="cita-telefono" autoComplete="tel" aria-invalid={!!errors.cliente_telefono} aria-describedby={errors.cliente_telefono ? 'err-telefono' : undefined} {...register('cliente_telefono')} type="tel" required placeholder="+54 9 11 ..." className="input-dark" />
+            {errors.cliente_telefono && <p id="err-telefono" role="alert" className="text-red-400 text-xs mt-1">{errors.cliente_telefono.message}</p>}
           </div>
         </div>
         <div>
-          <label className="text-xs text-marfil/40 tracking-wider uppercase block mb-2">Notas adicionales</label>
-          <textarea {...register('notas')} rows={3} placeholder="Contanos sobre tu evento, tu visión, colores, referencias..." className="input-dark resize-none" />
+          <label htmlFor="cita-notas" className="text-xs text-marfil/40 tracking-wider uppercase block mb-2">Notas adicionales</label>
+          <textarea id="cita-notas" {...register('notas')} rows={3} placeholder="Contanos sobre tu evento, tu visión, colores, referencias..." className="input-dark resize-none" />
         </div>
       </div>
 
@@ -134,7 +134,7 @@ export default function FormularioCita({ fecha, hora, onVolver, onConfirmar }: P
         {pagarSena ? 'Confirmar y Pagar Seña' : 'Confirmar Cita'}
       </button>
 
-      <p className="text-center text-marfil/25 text-xs">
+      <p className="text-center text-marfil/50 text-xs leading-relaxed">
         Al confirmar aceptás nuestros términos. La cita no puede cancelarse automáticamente —
         contactanos por WhatsApp con 48hs de anticipación.
       </p>

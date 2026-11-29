@@ -126,18 +126,18 @@ export default function ProductoDetalle({ producto, relacionados, reviews }: Pro
                 </div>
               )}
               {fotos.length > 0 && (
-                <div className="absolute top-4 right-4 bg-negro/50 p-2.5 opacity-0 group-hover:opacity-100 transition-opacity backdrop-blur-sm">
+                <div aria-hidden="true" className="absolute top-4 right-4 bg-negro/50 p-2.5 [@media(hover:hover)]:opacity-0 group-hover:opacity-100 transition-opacity backdrop-blur-sm">
                   <ZoomIn size={16} className="text-marfil/70" strokeWidth={1.5} />
                 </div>
               )}
               {fotos.length > 1 && (
                 <>
-                  <button onClick={e => { e.stopPropagation(); setFotoIdx(i => (i - 1 + fotos.length) % fotos.length) }}
-                    className="absolute left-3 top-1/2 -translate-y-1/2 w-9 h-9 bg-negro/50 flex items-center justify-center opacity-0 group-hover:opacity-100 transition-all hover:bg-negro/80 backdrop-blur-sm">
+                  <button aria-label="Foto anterior" onClick={e => { e.stopPropagation(); setFotoIdx(i => (i - 1 + fotos.length) % fotos.length) }}
+                    className="absolute left-3 top-1/2 -translate-y-1/2 w-11 h-11 bg-negro/50 flex items-center justify-center [@media(hover:hover)]:opacity-0 group-hover:opacity-100 focus-visible:opacity-100 transition-all hover:bg-negro/80 backdrop-blur-sm">
                     <ChevronLeft size={16} className="text-marfil" />
                   </button>
-                  <button onClick={e => { e.stopPropagation(); setFotoIdx(i => (i + 1) % fotos.length) }}
-                    className="absolute right-3 top-1/2 -translate-y-1/2 w-9 h-9 bg-negro/50 flex items-center justify-center opacity-0 group-hover:opacity-100 transition-all hover:bg-negro/80 backdrop-blur-sm">
+                  <button aria-label="Foto siguiente" onClick={e => { e.stopPropagation(); setFotoIdx(i => (i + 1) % fotos.length) }}
+                    className="absolute right-3 top-1/2 -translate-y-1/2 w-11 h-11 bg-negro/50 flex items-center justify-center [@media(hover:hover)]:opacity-0 group-hover:opacity-100 focus-visible:opacity-100 transition-all hover:bg-negro/80 backdrop-blur-sm">
                     <ChevronRight size={16} className="text-marfil" />
                   </button>
                 </>
@@ -154,7 +154,7 @@ export default function ProductoDetalle({ producto, relacionados, reviews }: Pro
             {fotos.length > 1 && (
               <div className="flex gap-2 overflow-x-auto pb-1">
                 {fotos.map((foto, idx) => (
-                  <button key={idx} onClick={() => setFotoIdx(idx)}
+                  <button key={idx} onClick={() => setFotoIdx(idx)} aria-label={`Ver foto ${idx + 1}`} aria-current={idx === fotoIdx}
                     className={`flex-shrink-0 w-16 h-20 overflow-hidden transition-all ${idx === fotoIdx ? 'ring-1 ring-dorado opacity-100' : 'opacity-40 hover:opacity-70'}`}>
                     <img src={foto} alt="" className="w-full h-full object-cover object-top" />
                   </button>
@@ -164,9 +164,9 @@ export default function ProductoDetalle({ producto, relacionados, reviews }: Pro
 
             {/* Mobile dots */}
             {fotos.length > 1 && (
-              <div className="flex justify-center gap-1.5 md:hidden">
+              <div aria-hidden="true" className="flex justify-center gap-1.5 md:hidden">
                 {fotos.map((_, i) => (
-                  <button key={i} onClick={() => setFotoIdx(i)}
+                  <button key={i} onClick={() => setFotoIdx(i)} tabIndex={-1}
                     className={`w-1.5 h-1.5 rounded-full transition-all ${i === fotoIdx ? 'bg-dorado w-4' : 'bg-marfil/20'}`} />
                 ))}
               </div>
@@ -273,23 +273,23 @@ export default function ProductoDetalle({ producto, relacionados, reviews }: Pro
             <form onSubmit={enviarReview} className="card-dark mb-8 border border-dorado/15">
               <p className="text-xs text-dorado tracking-widest uppercase mb-5">Tu reseña</p>
               <div className="grid grid-cols-2 gap-4 mb-4">
-                <div><label className="text-xs text-marfil/40 uppercase tracking-wider block mb-1.5">Nombre *</label>
-                  <input value={reviewForm.nombre} onChange={e => setReviewForm(r => ({ ...r, nombre: e.target.value }))} required className="input-dark w-full" /></div>
-                <div><label className="text-xs text-marfil/40 uppercase tracking-wider block mb-1.5">Email *</label>
-                  <input type="email" value={reviewForm.email} onChange={e => setReviewForm(r => ({ ...r, email: e.target.value }))} required className="input-dark w-full" /></div>
+                <div><label htmlFor="review-nombre" className="text-xs text-marfil/40 uppercase tracking-wider block mb-1.5">Nombre *</label>
+                  <input id="review-nombre" autoComplete="name" value={reviewForm.nombre} onChange={e => setReviewForm(r => ({ ...r, nombre: e.target.value }))} required className="input-dark w-full" /></div>
+                <div><label htmlFor="review-email" className="text-xs text-marfil/40 uppercase tracking-wider block mb-1.5">Email *</label>
+                  <input id="review-email" autoComplete="email" type="email" value={reviewForm.email} onChange={e => setReviewForm(r => ({ ...r, email: e.target.value }))} required className="input-dark w-full" /></div>
               </div>
               <div className="mb-4">
-                <label className="text-xs text-marfil/40 uppercase tracking-wider block mb-2">Calificación</label>
-                <div className="flex gap-1">
+                <p id="review-calif" className="text-xs text-marfil/40 uppercase tracking-wider block mb-2">Calificación</p>
+                <div className="flex gap-1" role="group" aria-labelledby="review-calif">
                   {[1, 2, 3, 4, 5].map(s => (
-                    <button key={s} type="button" onClick={() => setReviewForm(r => ({ ...r, estrellas: s }))} className="transition-all hover:scale-110">
+                    <button key={s} type="button" onClick={() => setReviewForm(r => ({ ...r, estrellas: s }))} aria-label={`${s} estrella${s > 1 ? 's' : ''}`} aria-pressed={s === reviewForm.estrellas} className="p-1 transition-all hover:scale-110">
                       <Star size={22} className={s <= reviewForm.estrellas ? 'text-dorado fill-dorado' : 'text-marfil/15'} strokeWidth={1} />
                     </button>
                   ))}
                 </div>
               </div>
-              <div className="mb-5"><label className="text-xs text-marfil/40 uppercase tracking-wider block mb-1.5">Comentario *</label>
-                <textarea value={reviewForm.comentario} onChange={e => setReviewForm(r => ({ ...r, comentario: e.target.value }))} required rows={3} className="input-dark w-full resize-none" placeholder="Contanos tu experiencia con el producto..." /></div>
+              <div className="mb-5"><label htmlFor="review-comentario" className="text-xs text-marfil/40 uppercase tracking-wider block mb-1.5">Comentario *</label>
+                <textarea id="review-comentario" value={reviewForm.comentario} onChange={e => setReviewForm(r => ({ ...r, comentario: e.target.value }))} required rows={3} className="input-dark w-full resize-none" placeholder="Contanos tu experiencia con el producto..." /></div>
               <div className="flex gap-3">
                 <button type="submit" disabled={enviandoReview} className="btn-gold-fill flex-1 justify-center py-2.5 text-xs">Enviar reseña</button>
                 <button type="button" onClick={() => setShowReviewForm(false)} className="btn-ghost flex-1 justify-center py-2.5 text-xs">Cancelar</button>
@@ -356,24 +356,24 @@ export default function ProductoDetalle({ producto, relacionados, reviews }: Pro
 
       {/* Lightbox */}
       {lightbox && (
-        <div className="fixed inset-0 z-50 flex flex-col" style={{ background: 'rgba(9,9,9,0.95)', backdropFilter: 'blur(20px)' }} onClick={cerrarLightbox}>
+        <div role="dialog" aria-modal="true" aria-label={producto.nombre} className="fixed inset-0 z-[70] flex flex-col" style={{ background: 'rgba(9,9,9,0.95)', backdropFilter: 'blur(20px)' }} onClick={cerrarLightbox}>
           <div className="flex items-center justify-between px-6 py-4 flex-shrink-0" onClick={e => e.stopPropagation()}>
             <p className="font-cormorant text-lg italic text-marfil/80">{producto.nombre}</p>
             <div className="flex items-center gap-4">
-              <p className="text-marfil/30 text-xs">{lightboxIdx + 1} / {fotos.length}</p>
-              <button onClick={cerrarLightbox} className="text-marfil/40 hover:text-marfil transition-colors"><X size={20} strokeWidth={1} /></button>
+              <p className="text-marfil/60 text-xs" aria-live="polite">{lightboxIdx + 1} / {fotos.length}</p>
+              <button onClick={cerrarLightbox} autoFocus aria-label="Cerrar" className="p-2 -mr-2 text-marfil/70 hover:text-marfil transition-colors"><X size={20} strokeWidth={1} aria-hidden="true" /></button>
             </div>
           </div>
           <div className="flex-1 flex items-center justify-center px-4 relative" onClick={e => e.stopPropagation()}>
             {fotos.length > 1 && (
-              <button onClick={prevLightbox} className="absolute left-4 z-10 w-10 h-10 border border-marfil/15 flex items-center justify-center text-marfil/40 hover:text-dorado hover:border-dorado/40 transition-all">
+              <button onClick={prevLightbox} aria-label="Foto anterior" className="absolute left-2 md:left-4 z-10 w-11 h-11 bg-negro/60 border border-marfil/20 flex items-center justify-center text-marfil/70 hover:text-dorado hover:border-dorado/40 transition-all">
                 <ChevronLeft size={18} />
               </button>
             )}
             <img src={fotos[lightboxIdx]} alt={producto.nombre}
               className="max-h-[78vh] max-w-full object-contain" style={{ userSelect: 'none' }} />
             {fotos.length > 1 && (
-              <button onClick={nextLightbox} className="absolute right-4 z-10 w-10 h-10 border border-marfil/15 flex items-center justify-center text-marfil/40 hover:text-dorado hover:border-dorado/40 transition-all">
+              <button onClick={nextLightbox} aria-label="Foto siguiente" className="absolute right-2 md:right-4 z-10 w-11 h-11 bg-negro/60 border border-marfil/20 flex items-center justify-center text-marfil/70 hover:text-dorado hover:border-dorado/40 transition-all">
                 <ChevronRight size={18} />
               </button>
             )}
@@ -381,7 +381,7 @@ export default function ProductoDetalle({ producto, relacionados, reviews }: Pro
           {fotos.length > 1 && (
             <div className="flex-shrink-0 flex gap-2 justify-center px-6 py-4" onClick={e => e.stopPropagation()}>
               {fotos.map((foto, idx) => (
-                <button key={idx} onClick={() => setLightboxIdx(idx)}
+                <button key={idx} onClick={() => setLightboxIdx(idx)} aria-label={`Ver foto ${idx + 1}`} aria-current={idx === lightboxIdx}
                   className={`flex-shrink-0 overflow-hidden transition-all ${idx === lightboxIdx ? 'ring-1 ring-dorado opacity-100' : 'opacity-30 hover:opacity-60'}`}
                   style={{ width: '52px', height: '68px' }}>
                   <img src={foto} alt="" className="w-full h-full object-cover object-top" />

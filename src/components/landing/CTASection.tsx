@@ -20,11 +20,11 @@ export default function CTASection() {
           <Link href="/citas" className="btn-gold-fill px-12 py-4 text-xs">
             Agendar Mi Cita
           </Link>
-          <a href="https://wa.me/5491136205098" className="btn-ghost px-12 py-4 text-xs">
+          <a href="https://wa.me/5491136205098" target="_blank" rel="noopener noreferrer" className="btn-ghost px-12 py-4 text-xs">
             WhatsApp
           </a>
         </div>
-        <p className="text-marfil/20 text-xs mt-6 tracking-wider">
+        <p className="text-marfil/50 text-xs mt-6 tracking-wider">
           Pago de seña por MercadoPago · Confirmación inmediata
         </p>
       </div>

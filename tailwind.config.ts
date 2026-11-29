@@ -21,8 +21,8 @@ const config: Config = {
         inter: ['var(--font-inter)', 'sans-serif'],
       },
       animation: {
-        'fade-up': 'fadeUp 0.8s ease forwards',
-        'fade-in': 'fadeIn 0.6s ease forwards',
+        'fade-up': 'fadeUp 0.8s ease both',
+        'fade-in': 'fadeIn 0.6s ease both',
       },
       keyframes: {
         fadeUp: {

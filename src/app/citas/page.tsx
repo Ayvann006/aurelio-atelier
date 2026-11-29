@@ -5,8 +5,15 @@ import Footer from '@/components/ui/Footer'
 import CalendarioCitas from '@/components/citas/CalendarioCitas'
 import FormularioCita from '@/components/citas/FormularioCita'
 import ConfirmacionCita from '@/components/citas/ConfirmacionCita'
+import { Check } from 'lucide-react'
 
 export type PasoCita = 'calendario' | 'formulario' | 'confirmacion'
+
+const PASOS: { id: PasoCita; label: string }[] = [
+  { id: 'calendario', label: 'Fecha y hora' },
+  { id: 'formulario', label: 'Tus datos' },
+  { id: 'confirmacion', label: 'Confirmación' },
+]
 
 export interface DatosCita {
   fecha: string
@@ -27,7 +34,7 @@ export default function CitasPage() {
   return (
     <>
       <Nav />
-      <main className="min-h-screen pt-24 pb-20 px-6 md:px-14">
+      <main className="min-h-screen pt-28 md:pt-32 pb-20 px-5 md:px-14">
         <div className="max-w-3xl mx-auto">
 
           {/* Header */}
@@ -38,31 +45,34 @@ export default function CitasPage() {
             </h1>
             <div className="gold-line mx-auto mb-4" />
             <p className="text-marfil/50 text-sm tracking-wide">
-              Lunes a Viernes 11:00 a 19:00 hs / Sábados 11:00 a 16:00 hs
-           </p>
+              Lunes a Viernes 11:00 a 19:00 hs<span className="hidden sm:inline"> · </span><br className="sm:hidden" />Sábados 11:00 a 16:00 hs
+            </p>
             <p className="text-marfil/50 text-sm tracking-wide">
                 El Salvador 5930, Palermo Hollywood, CABA
             </p>
           </div>
 
           {/* Progress */}
-          <div className="flex items-center justify-center gap-0 mb-12">
-            {[
-              { id: 'calendario', label: 'Fecha & Hora' },
-              { id: 'formulario', label: 'Tus Datos' },
-              { id: 'confirmacion', label: 'Confirmación' },
-            ].map((p, i) => (
-              <div key={p.id} className="flex items-center">
-                <div className={`flex flex-col items-center ${i > 0 ? 'ml-0' : ''}`}>
-                  <div className={`w-8 h-8 flex items-center justify-center border text-xs transition-all ${paso === p.id ? 'border-dorado bg-dorado text-negro' : ['confirmacion'].includes(paso) && i < 2 || paso === 'confirmacion' && i < 2 ? 'border-dorado/50 text-dorado' : 'border-marfil/20 text-marfil/30'}`}>
-                    {i + 1}
+          <ol className="flex items-start justify-center mb-12" aria-label="Pasos de la reserva">
+            {PASOS.map((p, i) => {
+              const actual = PASOS.findIndex((x) => x.id === paso)
+              const estado = i < actual ? 'hecho' : i === actual ? 'actual' : 'pendiente'
+              return (
+                <li key={p.id} className="flex items-start" aria-current={estado === 'actual' ? 'step' : undefined}>
+                  <div className="flex flex-col items-center w-20 sm:w-24">
+                    <div className={`w-8 h-8 flex items-center justify-center border text-xs transition-all ${estado === 'actual' ? 'border-dorado bg-dorado text-negro' : estado === 'hecho' ? 'border-dorado/60 text-dorado' : 'border-marfil/25 text-marfil/50'}`}>
+                      {estado === 'hecho' ? <Check size={14} aria-hidden="true" /> : i + 1}
+                    </div>
+                    <span className={`text-xs mt-1.5 tracking-wider text-center leading-tight ${estado === 'actual' ? 'text-marfil' : 'text-marfil/50'}`}>
+                      {p.label}
+                      {estado === 'hecho' && <span className="sr-only"> (completado)</span>}
+                    </span>
                   </div>
-                  <span className="text-xs text-marfil/40 mt-1.5 tracking-wider">{p.label}</span>
-                </div>
-                {i < 2 && <div className="w-20 h-px bg-marfil/10 mx-2 mb-5" />}
-              </div>
-            ))}
-          </div>
+                  {i < PASOS.length - 1 && <div aria-hidden="true" className={`w-6 sm:w-16 h-px mt-4 ${i < actual ? 'bg-dorado/50' : 'bg-marfil/15'}`} />}
+                </li>
+              )
+            })}
+          </ol>
 
           {/* Steps */}
           {paso === 'calendario' && (

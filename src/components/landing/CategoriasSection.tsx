@@ -27,13 +27,13 @@ export default async function CategoriasSection() {
               style={{ aspectRatio: '2/3' }}>
               <div
                 className="absolute inset-0 bg-cover bg-center bg-no-repeat transition-transform duration-700 group-hover:scale-105"
-                style={{ backgroundImage: `url('${img}')`, filter: 'brightness(0.45)' }}
+                style={{ backgroundImage: `url('${img}')`, filter: 'brightness(0.7)' }}
               />
               <div className="absolute inset-0 bg-gradient-to-t from-negro/90 via-transparent" />
               <div className="absolute bottom-0 left-0 right-0 p-6">
                 <span className="block text-dorado text-xs tracking-widest mb-2">{cat.num}</span>
                 <span className="block font-cormorant text-xl md:text-2xl italic font-light text-marfil mb-2">{cat.nombre}</span>
-                <span className="text-dorado text-xs tracking-widest uppercase opacity-0 group-hover:opacity-100 transition-opacity duration-300 flex items-center gap-1">
+                <span className="text-dorado text-xs tracking-widest uppercase transition-opacity duration-300 flex items-center gap-1 [@media(hover:hover)]:opacity-0 [@media(hover:hover)]:group-hover:opacity-100 group-focus-visible:opacity-100">
                   Ver galería →
                 </span>
               </div>

@@ -1,12 +1,8 @@
-@import url('https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,500;1,300;1,400;1,500&family=Inter:wght@300;400;500&display=swap');
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
 
 :root {
-  --font-cormorant: 'Cormorant Garamond', serif;
-  --font-inter: 'Inter', sans-serif;
-
   /* Paleta (modo noche, por defecto en toda la web) — valores en "R G B" */
   --color-negro: 9 9 9;
   --color-negro2: 17 17 17;
@@ -16,6 +12,22 @@
   --color-dorado: 201 169 110;
   --color-dorado2: 184 149 90;
 }
+
+/* Contraste mínimo en modo noche (WCAG AA 4.5:1 sobre negro).
+   Las opacidades bajas de marfil (/20, /30, /40…) quedaban casi invisibles
+   sobre el fondo oscuro. Subimos la opacidad real sin tocar cada clase.
+   Las reglas de .tema-claro (más abajo) siguen teniendo prioridad. */
+.text-marfil\/20 { color: rgb(var(--color-marfil) / 0.55); }
+.text-marfil\/25 { color: rgb(var(--color-marfil) / 0.58); }
+.text-marfil\/30 { color: rgb(var(--color-marfil) / 0.62); }
+.text-marfil\/35 { color: rgb(var(--color-marfil) / 0.66); }
+.text-marfil\/40 { color: rgb(var(--color-marfil) / 0.70); }
+.text-marfil\/50 { color: rgb(var(--color-marfil) / 0.75); }
+.text-marfil\/55 { color: rgb(var(--color-marfil) / 0.78); }
+.placeholder\:text-marfil\/20::placeholder,
+.placeholder\:text-marfil\/30::placeholder { color: rgb(var(--color-marfil) / 0.5); }
+.text-dorado\/50 { color: rgb(var(--color-dorado) / 0.8); }
+.text-dorado\/60 { color: rgb(var(--color-dorado) / 0.85); }
 
 /* Modo día — solo se activa dentro de un contenedor con la clase .tema-claro
    (usado en el panel de Admin). El resto de la web no se ve afectado. */
@@ -62,7 +74,7 @@
 
 * { box-sizing: border-box; margin: 0; padding: 0; }
 html { scroll-behavior: smooth; }
-body { background: #090909; color: #F5F0E8; font-family: var(--font-inter); font-weight: 300; overflow-x: hidden; }
+body { background: #090909; color: #F5F0E8; font-family: var(--font-inter), sans-serif; font-weight: 400; overflow-x: hidden; }
 .tema-claro { background: rgb(var(--color-negro)); color: rgb(var(--color-marfil)); font-weight: 400; }
 .tema-claro .font-light { font-weight: 400 !important; }
 
@@ -80,10 +92,10 @@ body { background: #090909; color: #F5F0E8; font-family: var(--font-inter); font
   .section-label { @apply text-dorado text-xs tracking-widest uppercase block mb-3; }
   .section-title { @apply font-cormorant text-4xl md:text-5xl font-light leading-tight mb-4; }
   .input-dark {
-    @apply w-full bg-negro2 border border-marfil/10 text-marfil px-4 py-3 text-sm font-light placeholder:text-marfil/30 focus:outline-none focus:border-dorado/50 transition-colors;
+    @apply w-full bg-negro2 border border-marfil/10 text-marfil px-4 py-3 text-sm font-light placeholder:text-marfil/30 focus:outline-none focus:border-dorado transition-colors;
   }
   .select-dark {
-    @apply w-full bg-negro2 border border-marfil/10 text-marfil px-4 py-3 text-sm font-light focus:outline-none focus:border-dorado/50 transition-colors appearance-none;
+    @apply w-full bg-negro2 border border-marfil/10 text-marfil px-4 py-3 text-sm font-light focus:outline-none focus:border-dorado transition-colors appearance-none;
   }
   .card-dark {
     @apply bg-negro2 border border-marfil/5 p-6;
@@ -91,6 +103,16 @@ body { background: #090909; color: #F5F0E8; font-family: var(--font-inter); font
   .badge-estado {
     @apply inline-block text-xs px-3 py-1 tracking-wider uppercase;
   }
+}
+
+/* Foco visible para teclado (links, botones y campos) */
+:focus-visible { outline: 1px solid rgb(var(--color-dorado)); outline-offset: 3px; }
+.input-dark:focus-visible, .select-dark:focus-visible { outline: none; box-shadow: 0 0 0 1px rgb(var(--color-dorado) / 0.8); }
+
+/* Respetar "reducir movimiento" del sistema */
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  *, *::before, *::after { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; transition-duration: 0.01ms !important; }
 }
 
 /* Scrollbar */
